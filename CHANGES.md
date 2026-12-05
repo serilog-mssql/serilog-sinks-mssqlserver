@@ -1,3 +1,8 @@
+# 11.0.0
+* Added .NET 11 target and use .NET 11 SDK for build
+* Removed .NET Framework 4.6.2 & .NET 8 targets (EOL)
+* Updated dependencies
+
 # 10.0.1
 * Activated dependabot
 * Use nuget.org trusted publishing instead of API key
