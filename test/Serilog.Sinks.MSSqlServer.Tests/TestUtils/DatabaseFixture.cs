@@ -10,14 +10,24 @@ namespace Serilog.Sinks.MSSqlServer.Tests.TestUtils
     public sealed class DatabaseFixture : IDisposable
     {
 
-        private const string _masterConnectionString = @"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=Master;Integrated Security=True;Connect Timeout=120";
+        private const string _localDbMasterConnectionString = @"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=Master;Integrated Security=True;Connect Timeout=120";
         private const string _createLogEventsDatabase = @"
-EXEC ('CREATE DATABASE [{0}] ON PRIMARY 
-	(NAME = [{0}], 
-	FILENAME =''{1}'', 
-	SIZE = 25MB, 
-	MAXSIZE = 50MB, 
+EXEC ('CREATE DATABASE [{0}] ON PRIMARY
+	(NAME = [{0}],
+	FILENAME =''{1}'',
+	SIZE = 25MB,
+	MAXSIZE = 50MB,
 	FILEGROWTH = 5MB )')";
+
+        /// <summary>
+        /// Optional connection string used instead of the Windows LocalDB default.
+        /// Set this to run the database tests against another SQL Server instance,
+        /// for example a SQL Server container on macOS or Linux. The initial catalog
+        /// is ignored; the fixture selects the master and LogTest databases itself.
+        /// </summary>
+        private static readonly string _connectionStringEnvironmentVariable = "MSSQLSERVER_TEST_CONNECTION_STRING";
+
+        private static readonly string _masterConnectionString = CreateMasterConnectionString();
 
         private static readonly string _databaseFileNameQuery = Invariant($@"SELECT CONVERT(VARCHAR(255), SERVERPROPERTY('instancedefaultdatapath')) + '{Database}.mdf' AS Name");
         private static readonly string _dropLogEventsDatabase = Invariant($@"
@@ -29,10 +39,18 @@ DROP DATABASE [{Database}]
 
         public static string Database => "LogTest";
         public static string LogTableName => "LogEvents";
-        public static string LogEventsConnectionString => Invariant($@"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog={Database};Integrated Security=True");
+        public static string LogEventsConnectionString => CreateLogEventsConnectionString();
 
         public DatabaseFixture()
         {
+            if (!IsWindows && GetConfiguredConnectionString() == null)
+            {
+                throw new InvalidOperationException(
+                    $"The database tests use LocalDB, which is only available on Windows. "
+                    + $"Set the {_connectionStringEnvironmentVariable} environment variable to a SQL Server "
+                    + "connection string (see DEVELOPMENT.md) before running the database tests.");
+            }
+
             CreateDatabase();
         }
 
@@ -40,6 +58,38 @@ DROP DATABASE [{Database}]
         {
             DeleteDatabase();
         }
+
+        private static string CreateMasterConnectionString()
+        {
+            var configuredConnectionString = GetConfiguredConnectionString();
+            if (configuredConnectionString == null)
+                return _localDbMasterConnectionString;
+
+            return new SqlConnectionStringBuilder(configuredConnectionString)
+            {
+                InitialCatalog = "master"
+            }.ConnectionString;
+        }
+
+        private static string CreateLogEventsConnectionString()
+        {
+            var configuredConnectionString = GetConfiguredConnectionString();
+            if (configuredConnectionString == null)
+                return Invariant($@"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog={Database};Integrated Security=True");
+
+            return new SqlConnectionStringBuilder(configuredConnectionString)
+            {
+                InitialCatalog = Database
+            }.ConnectionString;
+        }
+
+        private static string GetConfiguredConnectionString()
+        {
+            var connectionString = Environment.GetEnvironmentVariable(_connectionStringEnvironmentVariable);
+            return string.IsNullOrWhiteSpace(connectionString) ? null : connectionString;
+        }
+
+        private static bool IsWindows => Environment.OSVersion.Platform == PlatformID.Win32NT;
 
         public static void DropTable(string tableName = null)
         {

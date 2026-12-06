@@ -15,6 +15,15 @@
     <EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>
   </PropertyGroup>
 
+  <!--
+    Pick up the git-ignored local.runsettings automatically, if it exists. This
+    lets the IDE test runner use the SQL Server connection string from that file
+    (MSSQLSERVER_TEST_CONNECTION_STRING) without configuring it separately.
+  -->
+  <PropertyGroup Condition="Exists('$(MSBuildProjectDirectory)/local.runsettings')">
+    <RunSettingsFilePath>$(MSBuildProjectDirectory)/local.runsettings</RunSettingsFilePath>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\Serilog.Sinks.MSSqlServer\Serilog.Sinks.MSSqlServer.csproj" />
     <PackageReference Include="AwesomeAssertions" />
