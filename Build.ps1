@@ -73,7 +73,13 @@ try
 
             # Run tests for different targets in sequence to avoid database tests
             # to fail because of concurrency problems
-            foreach ($tfm in @( "net472", "net10.0", "net11.0" ))
+            $testTargetFrameworks = @( "net472", "net10.0", "net11.0" )
+            if ($env:OS -ne "Windows_NT")
+            {
+                # .NET Framework tests can only run on Windows.
+                $testTargetFrameworks = @( "net10.0", "net11.0" )
+            }
+            foreach ($tfm in $testTargetFrameworks)
             {
                 echo "build: Testing project in $testProjectPath for target $tfm"
                 & dotnet test -c Release --collect "XPlat Code Coverage" --framework "$tfm" --results-directory "./TestResults/$tfm"

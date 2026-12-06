@@ -41,7 +41,7 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Platform
             var result = _sut.GetSql();
 
             // Assert
-            Assert.Equal(expectedResult, result);
+            Assert.Equal(WithPlatformLineEndings(expectedResult), result);
         }
 
         [Fact]
@@ -62,7 +62,7 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Platform
             var result = _sut.GetSql();
 
             // Assert
-            Assert.Contains(expectedResult, result, StringComparison.InvariantCulture);
+            Assert.Contains(WithPlatformLineEndings(expectedResult), result, StringComparison.InvariantCulture);
         }
 
         [Fact]
@@ -88,7 +88,7 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Platform
             var result = _sut.GetSql();
 
             // Assert
-            Assert.Contains(expectedResult, result, StringComparison.InvariantCulture);
+            Assert.Contains(WithPlatformLineEndings(expectedResult), result, StringComparison.InvariantCulture);
         }
 
         [Fact]
@@ -108,7 +108,7 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Platform
             var result = _sut.GetSql();
 
             // Assert
-            Assert.Contains(expectedResult, result, StringComparison.InvariantCulture);
+            Assert.Contains(WithPlatformLineEndings(expectedResult), result, StringComparison.InvariantCulture);
         }
 
         [Fact]
@@ -134,7 +134,7 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Platform
             var result = _sut.GetSql();
 
             // Assert
-            Assert.Contains(expectedResult, result, StringComparison.InvariantCulture);
+            Assert.Contains(WithPlatformLineEndings(expectedResult), result, StringComparison.InvariantCulture);
         }
 
         [Fact]
@@ -169,7 +169,7 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Platform
             var result = _sut.GetSql();
 
             // Assert
-            Assert.Contains(expectedResult, result, StringComparison.InvariantCulture);
+            Assert.Contains(WithPlatformLineEndings(expectedResult), result, StringComparison.InvariantCulture);
         }
 
         [Fact]
@@ -219,7 +219,7 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Platform
             var result = _sut.GetSql();
 
             // Assert
-            Assert.Contains(expectedResult, result, StringComparison.InvariantCulture);
+            Assert.Contains(WithPlatformLineEndings(expectedResult), result, StringComparison.InvariantCulture);
         }
 
         [Fact]
@@ -248,7 +248,14 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Platform
             var result = _sut.GetSql();
 
             // Assert
-            Assert.Contains(expectedResult, result, StringComparison.InvariantCulture);
+            Assert.Contains(WithPlatformLineEndings(expectedResult), result, StringComparison.InvariantCulture);
+        }
+
+        private static string WithPlatformLineEndings(string value)
+        {
+            // The expected SQL strings use Windows line endings; the writer uses
+            // Environment.NewLine which differs on macOS and Linux.
+            return value.Replace("\r\n", "\n").Replace("\n", Environment.NewLine);
         }
 
         public void Dispose()

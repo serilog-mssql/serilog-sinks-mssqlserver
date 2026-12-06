@@ -1,4 +1,5 @@
-﻿using Serilog.Sinks.MSSqlServer.Platform;
+﻿using System;
+using Serilog.Sinks.MSSqlServer.Platform;
 using Serilog.Sinks.MSSqlServer.Tests.TestUtils;
 using Xunit;
 
@@ -19,7 +20,7 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Platform
             var result = sut.GetSql();
 
             // Assert
-            Assert.Equal(expectedResult, result);
+            Assert.Equal(WithPlatformLineEndings(expectedResult), result);
         }
 
         [Fact]
@@ -34,7 +35,14 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Platform
             var result = sut.GetSql();
 
             // Assert
-            Assert.Equal(expectedResult, result);
+            Assert.Equal(WithPlatformLineEndings(expectedResult), result);
+        }
+
+        private static string WithPlatformLineEndings(string value)
+        {
+            // The expected SQL strings use Windows line endings; the writer uses
+            // Environment.NewLine which differs on macOS and Linux.
+            return value.Replace("\r\n", "\n").Replace("\n", Environment.NewLine);
         }
     }
 }
