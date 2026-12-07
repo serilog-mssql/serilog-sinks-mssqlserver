@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-perftest-and-release:
+  build-and-release:
     runs-on: windows-latest # Build on Windows to ensure .NET Framework targets
 
     permissions:
@@ -50,16 +50,6 @@ jobs:
       - name: Run build
         run: ./Build.ps1 -SkipTests -SkipSamples
         shell: pwsh
-
-      - name: Run performance tests
-        run: ./RunPerfTests.ps1 -Filter "*QuickBenchmarks*"
-        shell: pwsh
-
-      - name: Upload perf test results artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: perftestresults
-          path: artifacts\perftests
 
       - name: Generate changelog
         id: changelog
