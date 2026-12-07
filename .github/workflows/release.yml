@@ -8,31 +8,42 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-perftest-and-release:
+  build-and-release:
     runs-on: windows-latest # Build on Windows to ensure .NET Framework targets
 
     permissions:
       contents: write
       id-token: write
-    
+
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Read version from csproj
-        if: github.ref == 'refs/heads/main'
+      - name: Determine version
+        id: version
         run: |
-          # Extract the version from the .csproj file using PowerShell XML parsing
-          [xml]$csproj = Get-Content 'src/Serilog.Sinks.MSSqlServer/Serilog.Sinks.MSSqlServer.csproj'
-          $version = $csproj.Project.PropertyGroup.VersionPrefix
-          echo "VERSION=$version" >> $env:GITHUB_ENV
+          $versionInfo = ./CalculateVersion.ps1
+          Write-Host "Version: $($versionInfo.Version) (prerelease: $($versionInfo.IsPrerelease), suffix: '$($versionInfo.Suffix)')"
+        shell: pwsh
 
-          # Check if the tag already exists in git
-          $tagExists = git tag -l "v$version"
+      - name: Check version is not already released
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git fetch --tags --force
+          $tag = "v${{ env.VERSION }}"
+
+          $tagExists = git tag -l $tag
           if ($tagExists) {
-              Write-Host "Tag v$version already exists"
-              exit 1
+            Write-Error "Tag $tag already exists. Bump VersionPrefix in src/Serilog.Sinks.MSSqlServer/Serilog.Sinks.MSSqlServer.csproj before releasing."
+            exit 1
+          }
+
+          $releaseExists = gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Error "Release $tag already exists. Bump VersionPrefix in src/Serilog.Sinks.MSSqlServer/Serilog.Sinks.MSSqlServer.csproj before releasing."
+            exit 1
           }
         shell: pwsh
 
@@ -40,25 +51,46 @@ jobs:
         run: ./Build.ps1 -SkipTests -SkipSamples
         shell: pwsh
 
-      - name: Run performance tests
-        run: ./RunPerfTests.ps1 -Filter "*QuickBenchmarks*"
-        shell: pwsh
-
-      - name: Upload perf test results artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: perftestresults
-          path: artifacts\perftests
-
-      - name: Get last commit message
-        id: last_commit
-        if: success() && github.ref == 'refs/heads/main'
+      - name: Generate changelog
+        id: changelog
         run: |
-          git log -1 --pretty=%B > last_commit_message.txt
+          git fetch --tags --force
+
+          $isPrerelease = "${{ env.IS_PRERELEASE }}" -eq "true"
+          $tags = @(git tag --list "v*" --sort=-creatordate)
+          $lastTag = $null
+
+          foreach ($t in $tags) {
+            git merge-base --is-ancestor $t HEAD 2>$null
+            if ($LASTEXITCODE -ne 0) { continue }
+
+            $tagIsPrerelease = $t -match '-'
+            if ($isPrerelease) {
+              $lastTag = $t
+              break
+            } elseif (-not $tagIsPrerelease) {
+              $lastTag = $t
+              break
+            }
+          }
+
+          if ($lastTag) {
+            Write-Host "Generating changelog since $lastTag"
+            $commits = git log "$lastTag..HEAD" --pretty=format:"- %s (%h)" --no-merges
+          } else {
+            Write-Host "No previous matching release tag found; including full history"
+            $commits = git log --pretty=format:"- %s (%h)" --no-merges
+          }
+
+          if (-not $commits) {
+            $commits = "- No changes"
+          }
+
+          $commits | Out-File -FilePath changelog.txt -Encoding utf8
         shell: pwsh
 
       - name: Create Release
-        if: github.ref == 'refs/heads/main' && success()
+        if: success()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -75,9 +107,15 @@ jobs:
 
           Write-Host "Uploading files: $nupkgFilePath, $snupkgFilePath"
 
-          gh release create v${{ env.VERSION }} `
+          $prereleaseArgs = @()
+          if ("${{ env.IS_PRERELEASE }}" -eq "true") {
+            $prereleaseArgs = @("--prerelease")
+          }
+
+          gh release create "v${{ env.VERSION }}" `
             --title "v${{ env.VERSION }}" `
-            --notes "$(Get-Content last_commit_message.txt)" `
+            --notes-file changelog.txt `
+            @prereleaseArgs `
             $nupkgFilePath $snupkgFilePath
         shell: pwsh
 
