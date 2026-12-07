@@ -40,8 +40,10 @@ jobs:
             exit 1
           }
 
-          $releaseExists = gh release view $tag 2>$null
-          if ($LASTEXITCODE -eq 0) {
+          gh release view $tag 2>$null | Out-Null
+          $releaseFound = ($LASTEXITCODE -eq 0)
+          $global:LASTEXITCODE = 0
+          if ($releaseFound) {
             Write-Error "Release $tag already exists. Bump VersionPrefix in src/Serilog.Sinks.MSSqlServer/Serilog.Sinks.MSSqlServer.csproj before releasing."
             exit 1
           }
