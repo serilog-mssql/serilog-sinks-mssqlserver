@@ -198,41 +198,6 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Misc
 
         [Trait("Bugfix", "#107")]
         [Fact]
-        [Obsolete("Testing an inteface marked as obsolete", error: false)]
-        public void AutoCreateSchemaLegacyInterface()
-        {
-            // Use a custom table name because DROP SCHEMA can
-            // require permissions higher than the test-runner
-            // needs, and we don't want this left-over table
-            // to create misleading results in other tests.
-
-            // Arrange
-            var schemaName = "CustomTestSchema";
-            var tableName = "CustomSchemaLogTable";
-            var columnOptions = new MSSqlServer.ColumnOptions();
-
-            Log.Logger = new LoggerConfiguration()
-                .WriteTo.MSSqlServer
-                (
-                    connectionString: DatabaseFixture.LogEventsConnectionString,
-                    schemaName: schemaName,
-                    tableName: tableName,
-                    columnOptions: columnOptions,
-                    autoCreateSqlTable: true,
-                    batchPostingLimit: 1,
-                    period: TimeSpan.FromSeconds(10),
-                    formatProvider: CultureInfo.InvariantCulture
-                )
-                .CreateLogger();
-            Log.CloseAndFlush();
-
-            // Assert
-            VerifyCustomQuery<InfoSchema>("SELECT SCHEMA_NAME AS SchemaName FROM INFORMATION_SCHEMA.SCHEMATA",
-                e => e.Should().Contain(x => x.SchemaName == schemaName));
-        }
-
-        [Trait("Bugfix", "#107")]
-        [Fact]
         public void AutoCreateSchemaSinkOptionsInterface()
         {
             // Use a custom table name because DROP SCHEMA can

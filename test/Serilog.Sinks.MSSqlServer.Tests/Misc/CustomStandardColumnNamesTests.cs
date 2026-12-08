@@ -16,23 +16,6 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Misc
         }
 
         [Fact]
-        [Obsolete("Testing an inteface marked as obsolete", error: false)]
-        public void CustomIdColumnLegacyInterface()
-        {
-            // Arrange
-            var options = new MSSqlServer.ColumnOptions();
-            var customIdName = "CustomIdName";
-            options.Id.ColumnName = customIdName;
-
-            // Act
-            using (var sink = new MSSqlServerSink(DatabaseFixture.LogEventsConnectionString, DatabaseFixture.LogTableName, 1, TimeSpan.FromSeconds(1), null, true, options, "dbo", null))
-            { }
-
-            // Assert
-            VerifyIdColumnWasCreatedAndHasIdentity(customIdName);
-        }
-
-        [Fact]
         public void CustomIdColumnSinkOptionsInterface()
         {
             // Arrange
@@ -57,21 +40,6 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Misc
         }
 
         [Fact]
-        [Obsolete("Testing an inteface marked as obsolete", error: false)]
-        public void DefaultIdColumnLegacyInterface()
-        {
-            // Arrange
-            var options = new MSSqlServer.ColumnOptions();
-
-            // Act
-            using (var sink = new MSSqlServerSink(DatabaseFixture.LogEventsConnectionString, DatabaseFixture.LogTableName, 1, TimeSpan.FromSeconds(1), null, true, options, "dbo", null))
-            { }
-
-            // Assert
-            VerifyIdColumnWasCreatedAndHasIdentity();
-        }
-
-        [Fact]
         public void DefaultIdColumnSinkOptionsInterface()
         {
             // Arrange
@@ -91,29 +59,6 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Misc
 
             // Assert
             VerifyIdColumnWasCreatedAndHasIdentity();
-        }
-
-        [Fact]
-        [Obsolete("Testing an inteface marked as obsolete", error: false)]
-        public void TableCreatedWithCustomNamesLegacyInterface()
-        {
-            // Arrange
-            var options = new MSSqlServer.ColumnOptions();
-            var standardNames = new List<string> { "CustomMessage", "CustomMessageTemplate", "CustomLevel", "CustomTimeStamp", "CustomException", "CustomProperties" };
-
-            options.Message.ColumnName = "CustomMessage";
-            options.MessageTemplate.ColumnName = "CustomMessageTemplate";
-            options.Level.ColumnName = "CustomLevel";
-            options.TimeStamp.ColumnName = "CustomTimeStamp";
-            options.Exception.ColumnName = "CustomException";
-            options.Properties.ColumnName = "CustomProperties";
-
-            // Act
-            using (var sink = new MSSqlServerSink(DatabaseFixture.LogEventsConnectionString, DatabaseFixture.LogTableName, 1, TimeSpan.FromSeconds(1), null, true, options, "dbo", null))
-            { }
-
-            // Assert
-            VerifyDatabaseColumnsWereCreated(standardNames);
         }
 
         [Fact]
@@ -147,22 +92,6 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Misc
         }
 
         [Fact]
-        [Obsolete("Testing an inteface marked as obsolete", error: false)]
-        public void TableCreatedWithDefaultNamesLegacyInterface()
-        {
-            // Arrange
-            var options = new MSSqlServer.ColumnOptions();
-            var standardNames = new List<string> { "Message", "MessageTemplate", "Level", "TimeStamp", "Exception", "Properties" };
-
-            // Act
-            using (var sink = new MSSqlServerSink(DatabaseFixture.LogEventsConnectionString, DatabaseFixture.LogTableName, 1, TimeSpan.FromSeconds(1), null, true, options, "dbo", null))
-            { }
-
-            // Assert
-            VerifyDatabaseColumnsWereCreated(standardNames);
-        }
-
-        [Fact]
         public void TableCreatedWithDefaultNamesSinkOptionsInterface()
         {
             // Arrange
@@ -183,43 +112,6 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Misc
 
             // Assert
             VerifyDatabaseColumnsWereCreated(standardNames);
-        }
-
-        [Fact]
-        [Obsolete("Testing an inteface marked as obsolete", error: false)]
-        public void WriteEventToCustomStandardColumnsLegacyInterface()
-        {
-            // Arrange
-            var options = new MSSqlServer.ColumnOptions();
-
-            options.Message.ColumnName = "CustomMessage";
-            options.MessageTemplate.ColumnName = "CustomMessageTemplate";
-            options.Level.ColumnName = "CustomLevel";
-            options.TimeStamp.ColumnName = "CustomTimeStamp";
-            options.Exception.ColumnName = "CustomException";
-            options.Properties.ColumnName = "CustomProperties";
-            options.Id.ColumnName = "CustomId";
-
-            var loggerConfiguration = new LoggerConfiguration();
-            Log.Logger = loggerConfiguration.WriteTo.MSSqlServer(
-                connectionString: DatabaseFixture.LogEventsConnectionString,
-                tableName: DatabaseFixture.LogTableName,
-                autoCreateSqlTable: true,
-                columnOptions: options,
-                formatProvider: CultureInfo.InvariantCulture)
-                .CreateLogger();
-
-            // Act
-            const string loggingInformationMessage = "Logging Information message";
-            using (var file = File.CreateText("CustomColumnsEvent.Self.log"))
-            {
-                Debugging.SelfLog.Enable(TextWriter.Synchronized(file));
-                Log.Information(loggingInformationMessage);
-                Log.CloseAndFlush();
-            }
-
-            // Assert
-            VerifyCustomLogMessageWasWritten(loggingInformationMessage);
         }
 
         [Fact]
@@ -262,35 +154,6 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Misc
         }
 
         [Fact]
-        [Obsolete("Testing an inteface marked as obsolete", error: false)]
-        public void WriteEventToDefaultStandardColumnsLegacyInterface()
-        {
-            // Arrange
-            var loggerConfiguration = new LoggerConfiguration();
-            Log.Logger = loggerConfiguration.WriteTo.MSSqlServer(
-                connectionString: DatabaseFixture.LogEventsConnectionString,
-                tableName: DatabaseFixture.LogTableName,
-                autoCreateSqlTable: true,
-                batchPostingLimit: 1,
-                period: TimeSpan.FromSeconds(10),
-                columnOptions: new MSSqlServer.ColumnOptions(),
-                formatProvider: CultureInfo.InvariantCulture)
-                .CreateLogger();
-
-            // Act
-            const string loggingInformationMessage = "Logging Information message";
-            using (var file = File.CreateText("StandardColumns.Self.log"))
-            {
-                Debugging.SelfLog.Enable(TextWriter.Synchronized(file));
-                Log.Information(loggingInformationMessage);
-                Log.CloseAndFlush();
-            }
-
-            // Assert
-            VerifyLogMessageWasWritten(loggingInformationMessage);
-        }
-
-        [Fact]
         public void WriteEventToDefaultStandardColumnsSinkOptionsInterface()
         {
             // Arrange
@@ -319,43 +182,6 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Misc
 
             // Assert
             VerifyLogMessageWasWritten(loggingInformationMessage);
-        }
-
-        [Fact]
-        [Obsolete("Testing an inteface marked as obsolete", error: false)]
-        public void AuditEventToCustomStandardColumnsLegacyInterface()
-        {
-            // Arrange
-            var options = new MSSqlServer.ColumnOptions();
-
-            options.Message.ColumnName = "CustomMessage";
-            options.MessageTemplate.ColumnName = "CustomMessageTemplate";
-            options.Level.ColumnName = "CustomLevel";
-            options.TimeStamp.ColumnName = "CustomTimeStamp";
-            options.Exception.ColumnName = "CustomException";
-            options.Properties.ColumnName = "CustomProperties";
-            options.Id.ColumnName = "CustomId";
-
-            var loggerConfiguration = new LoggerConfiguration();
-            Log.Logger = loggerConfiguration.AuditTo.MSSqlServer(
-                connectionString: DatabaseFixture.LogEventsConnectionString,
-                tableName: DatabaseFixture.LogTableName,
-                autoCreateSqlTable: true,
-                columnOptions: options,
-                formatProvider: CultureInfo.InvariantCulture)
-                .CreateLogger();
-
-            // Act
-            const string loggingInformationMessage = "Logging Information message";
-            using (var file = File.CreateText("CustomColumnsAuditEvent.Self.log"))
-            {
-                Debugging.SelfLog.Enable(TextWriter.Synchronized(file));
-                Log.Information(loggingInformationMessage);
-                Log.CloseAndFlush();
-            }
-
-            // Assert
-            VerifyCustomLogMessageWasWritten(loggingInformationMessage);
         }
 
         [Fact]

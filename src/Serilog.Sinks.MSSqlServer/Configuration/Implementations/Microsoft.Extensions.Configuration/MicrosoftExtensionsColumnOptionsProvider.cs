@@ -92,9 +92,6 @@ namespace Serilog.Sinks.MSSqlServer.Configuration
             if (section != null)
             {
                 SetCommonColumnOptions(section, columnOptions.Id);
-#pragma warning disable 618 // deprecated: BigInt property
-                SetProperty.IfNotNull<bool>(section["bigInt"], (val) => columnOptions.Id.BigInt = val);
-#pragma warning restore 618
             }
 
             section = config.GetSection("level");

@@ -32,35 +32,6 @@ namespace Serilog.Sinks.MSSqlServer
 
         /// <summary>
         /// Construct a sink posting to the specified database.
-        ///
-        /// Note: this is the legacy version of the extension method. Please use the new one using MSSqlServerSinkOptions instead.
-        ///
-        /// </summary>
-        /// <param name="connectionString">Connection string to access the database.</param>
-        /// <param name="tableName">Name of the table to store the data in.</param>
-        /// <param name="schemaName">Name of the schema for the table to store the data in. The default is 'dbo'.</param>
-        /// <param name="formatProvider">Supplies culture-specific formatting information, or null.</param>
-        /// <param name="autoCreateSqlTable">Create log table with the provided name on destination sql server.</param>
-        /// <param name="columnOptions">Options that pertain to columns</param>
-        /// <param name="logEventFormatter">Supplies custom formatter for the LogEvent column, or null</param>
-        [Obsolete("Use the new interface accepting a MSSqlServerSinkOptions parameter instead. This will be removed in a future release.", error: false)]
-        public MSSqlServerAuditSink(
-            string connectionString,
-            string tableName,
-            IFormatProvider formatProvider,
-            bool autoCreateSqlTable = false,
-            ColumnOptions columnOptions = null,
-            string schemaName = MSSqlServerSink.DefaultSchemaName,
-            ITextFormatter logEventFormatter = null)
-            : this(connectionString, new MSSqlServerSinkOptions(tableName, null, null, autoCreateSqlTable, schemaName),
-                  formatProvider, columnOptions, logEventFormatter)
-        {
-            // Do not add new parameters here. This interface is considered legacy and will be deprecated in the future.
-            // For adding new input parameters use the MSSqlServerSinkOptions class and the method overload that accepts MSSqlServerSinkOptions.
-        }
-
-        /// <summary>
-        /// Construct a sink posting to the specified database.
         /// </summary>
         /// <param name="connectionString">Connection string to access the database.</param>
         /// <param name="sinkOptions">Supplies additional options for the sink</param>

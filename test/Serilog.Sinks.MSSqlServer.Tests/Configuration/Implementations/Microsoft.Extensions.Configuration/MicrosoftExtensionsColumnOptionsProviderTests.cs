@@ -133,24 +133,6 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Configuration.Implementations.Microsof
         }
 
         [Fact]
-        public void ConfigureColumnOptionsAddsColumnIdBigIntOption()
-        {
-            // Arrange
-            SetupConfigurationSectionMocks();
-            var columnSectionMock = SetupColumnSectionMock("id");
-            columnSectionMock.Setup(s => s["bigInt"]).Returns("true");
-            var sut = new MicrosoftExtensionsColumnOptionsProvider();
-
-            // Act
-            var result = sut.ConfigureColumnOptions(new Serilog.Sinks.MSSqlServer.ColumnOptions(), _configurationSectionMock.Object);
-
-            // Assert
-#pragma warning disable 618 // deprecated: BigInt property
-            Assert.True(result.Id.BigInt);
-#pragma warning restore 618 // deprecated: BigInt property
-        }
-
-        [Fact]
         public void ConfigureColumnOptionsAddsColumnLevelWithSpecifiedOptions()
         {
             // Arrange

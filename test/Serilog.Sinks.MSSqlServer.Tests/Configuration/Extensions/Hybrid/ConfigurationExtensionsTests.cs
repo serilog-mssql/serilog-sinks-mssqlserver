@@ -24,26 +24,6 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Configuration.Extensions.Hybrid
         }
 
         [Fact]
-        [Obsolete("Testing an inteface marked as obsolete", error: false)]
-        public void ConnectionStringByNameFromConfigLegacyInterface()
-        {
-            var appConfig = TestConfiguration();
-
-            var loggerConfiguration = new LoggerConfiguration();
-            Log.Logger = loggerConfiguration.WriteTo.MSSqlServer(
-                connectionString: _connectionStringName,
-                tableName: DatabaseFixture.LogTableName,
-                autoCreateSqlTable: true,
-                appConfiguration: appConfig,
-                formatProvider: CultureInfo.InvariantCulture)
-                .CreateLogger();
-
-            // should not throw
-
-            Log.CloseAndFlush();
-        }
-
-        [Fact]
         public void ConnectionStringByNameFromConfigSinkOptionsInterface()
         {
             var appConfig = TestConfiguration();
@@ -63,36 +43,6 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Configuration.Extensions.Hybrid
             // should not throw
 
             Log.CloseAndFlush();
-        }
-
-        [Fact]
-        [Obsolete("Testing an inteface marked as obsolete", error: false)]
-        public void ColumnOptionsFromConfigSectionLegacyInterface()
-        {
-            // Arrange
-            var standardNames = new List<string> { "CustomMessage", "CustomMessageTemplate", "CustomLevel", "CustomTimeStamp",
-                "CustomException", "CustomProperties", _additionalColumn1Name };
-            var columnOptionsSection = TestConfiguration().GetSection(_columnOptionsSection);
-            var messageTemplate = Invariant($"Hello {{{_additionalColumn1PropertyName}}}!");
-            var propertyValue = 2;
-            var expectedMessage = Invariant($"Hello {propertyValue}!");
-
-            // Act
-            var loggerConfiguration = new LoggerConfiguration();
-            Log.Logger = loggerConfiguration.WriteTo.MSSqlServer(
-                connectionString: DatabaseFixture.LogEventsConnectionString,
-                tableName: DatabaseFixture.LogTableName,
-                autoCreateSqlTable: true,
-                columnOptionsSection: columnOptionsSection,
-                formatProvider: CultureInfo.InvariantCulture)
-                .CreateLogger();
-            Log.Information(messageTemplate, propertyValue);
-            Log.CloseAndFlush();
-
-            // Assert
-            VerifyDatabaseColumnsWereCreated(standardNames);
-            VerifyLogMessageWasWritten(expectedMessage, "CustomMessage");
-            VerifyIntegerColumnWritten(_additionalColumn1Name, propertyValue);
         }
 
         [Fact]

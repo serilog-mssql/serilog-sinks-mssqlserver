@@ -100,13 +100,6 @@ namespace Serilog.Sinks.MSSqlServer
         public ICollection<SqlColumn> AdditionalColumns { get; set; }
 
         /// <summary>
-        /// Deprecated. Use the <see cref="AdditionalColumns"/> collection instead. The sink constructor
-        /// will migrate this collection to the new collection automatically until this feature is removed.
-        /// </summary>
-        [Obsolete("Use the AdditionalColumns collection instead. This will be removed in a future release.", error: false)]
-        public ICollection<DataColumn> AdditionalDataColumns { get; set; }
-
-        /// <summary>
         /// Options for the Id column.
         /// </summary>
         public IdColumnOptions Id { get; private set; }
@@ -157,7 +150,7 @@ namespace Serilog.Sinks.MSSqlServer
         public LogEventColumnOptions LogEvent { get; private set; }
 
         /// <summary>
-        /// Returns a reference to the Standard Column-specific subclass (ie. properties like ColumnOptions.Id) 
+        /// Returns a reference to the Standard Column-specific subclass (ie. properties like ColumnOptions.Id)
         /// </summary>
         internal SqlColumn GetStandardColumnOptions(StandardColumn standardColumn)
         {
