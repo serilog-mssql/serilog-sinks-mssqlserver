@@ -31,6 +31,7 @@ namespace Serilog.Sinks.MSSqlServer
         private readonly MSSqlServerSinkOptions _sinkOptions;
         private readonly ISqlBulkBatchWriter _sqlBulkBatchWriter;
         private readonly ISqlLogEventWriter _sqlLogEventWriter; // Used if sink option UseSqlBulkCopy is set to false
+        private bool _disposedValue;
 
         /// <summary>
         /// The default database schema name.
@@ -46,41 +47,6 @@ namespace Serilog.Sinks.MSSqlServer
         /// A reasonable default time to wait between checking for event batches.
         /// </summary>
         public static readonly TimeSpan DefaultPeriod = TimeSpan.FromSeconds(5);
-
-        private bool _disposedValue;
-
-        /// <summary>
-        /// Construct a sink posting to the specified database.
-        ///
-        /// Note: this is the legacy version of the extension method. Please use the new one using MSSqlServerSinkOptions instead.
-        ///
-        /// </summary>
-        /// <param name="connectionString">Connection string to access the database.</param>
-        /// <param name="tableName">Name of the table to store the data in.</param>
-        /// <param name="schemaName">Name of the schema for the table to store the data in. The default is 'dbo'.</param>
-        /// <param name="batchPostingLimit">The maximum number of events to post in a single batch.</param>
-        /// <param name="period">The time to wait between checking for event batches.</param>
-        /// <param name="formatProvider">Supplies culture-specific formatting information, or null.</param>
-        /// <param name="autoCreateSqlTable">Create log table with the provided name on destination sql server.</param>
-        /// <param name="columnOptions">Options that pertain to columns</param>
-        /// <param name="logEventFormatter">Supplies custom formatter for the LogEvent column, or null</param>
-        [Obsolete("Use the new interface accepting a MSSqlServerSinkOptions parameter instead. This will be removed in a future release.", error: false)]
-        public MSSqlServerSink(
-            string connectionString,
-            string tableName,
-            int batchPostingLimit,
-            TimeSpan period,
-            IFormatProvider formatProvider,
-            bool autoCreateSqlTable = false,
-            ColumnOptions columnOptions = null,
-            string schemaName = DefaultSchemaName,
-            ITextFormatter logEventFormatter = null)
-            : this(connectionString, new MSSqlServerSinkOptions(tableName, batchPostingLimit, period, autoCreateSqlTable, schemaName),
-                  formatProvider, columnOptions, logEventFormatter)
-        {
-            // Do not add new parameters here. This interface is considered legacy and will be deprecated in the future.
-            // For adding new input parameters use the MSSqlServerSinkOptions class and the method overload that accepts MSSqlServerSinkOptions.
-        }
 
         /// <summary>
         /// Construct a sink posting to the specified database.

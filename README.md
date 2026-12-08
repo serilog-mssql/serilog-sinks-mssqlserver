@@ -258,15 +258,15 @@ A required parameter specifying the name of the table used to write the log even
 
 ### SchemaName
 
-An optional parameter specifiying the database schema where the log events table is located. It defaults to `"dbo"`.
+An optional parameter specifying the database schema where the log events table is located. It defaults to `"dbo"`.
 
 ### AutoCreateSqlDatabase
 
-A flag specifiying if the log events database should be created if it does not exist. It defaults to `false`. If this is set to `true` the property `AutoCreateSqlTable` should also be set to `true`.
+A flag specifying if the log events database should be created if it does not exist. It defaults to `false`. If this is set to `true` the property `AutoCreateSqlTable` should also be set to `true`.
 
 ### AutoCreateSqlTable
 
-A flag specifiying if the log events table should be created if it does not exist. It defaults to `false`.
+A flag specifying if the log events table should be created if it does not exist. It defaults to `false`.
 
 ### EnlistInTransaction
 
@@ -427,7 +427,7 @@ This only has effect if `NonClusteredIndex` is `true`.
 
 ## Standard Columns
 
-By default (and consistent with the SQL DDL to create a table shown earlier), these columns are included in a new `ColumnOptions.Store` list:
+By default, (and consistent with the SQL DDL to create a table shown earlier), these columns are included in a new `ColumnOptions.Store` list:
 
  - `StandardColumn.Id`
  - `StandardColumn.Message`
@@ -473,7 +473,7 @@ The `AllowNull` property is always `false`. If it is included in the table, it m
 
 Previous versions of this sink assumed the `Id` column was _always_ present as an `int` identity primary key with a clustered index. Other configurations are possible and probably preferable, however this is still the default for backwards-compatibility reasons. Carefully consider your anticipated logging volume and query requirements. The default setting is not ideal in real-world scenarios since a clustered index is primarily of use when the key is used for sorting or range searches. This is rarely the case for the `Id` column.
 
-_No Id column:_ If you eliminate the column completely, the log table is stored as an unorded heap (as long as you don't define a different clustered primary key, which is not recommended). This is the ideal write-speed scenario for logging, however any non-clustered indexes you add will slightly degrade write performance.
+_No Id column:_ If you eliminate the column completely, the log table is stored as an unordered heap (as long as you don't define a different clustered primary key, which is not recommended). This is the ideal write-speed scenario for logging, however any non-clustered indexes you add will slightly degrade write performance.
 
 _Non-clustered primary key:_ You can also retain the column as an identity primary key, but using a non-clustered index. The log is still stored as an unordered heap, but writing a non-clustered index is slightly faster. Non-clustered indexes on other columns will reference the Id primary key. However, read performance will be slightly degraded since it requires two reads (searching the non-clustered index, then dereferencing the heap row from the Id).
 
@@ -523,9 +523,9 @@ Similar to the columns `Message` and `MessageTemplate`, setting `DataLength` to 
 
 ### Properties
 
-This column stores log event property values as XML. Typically you will use either this column or the JSON-based `LogEvent` column, but not both.
+This column stores log event property values as XML. Typically, you will use either this column or the JSON-based `LogEvent` column, but not both.
 
-The `DataType` defaults to `nvarchar` and it is strongly recommended that this not be changed, but the SQL `xml` type is also supported. Using the `xml` type causes SQL server to convert the string data to a storage-efficent representation which can be searched much more quickly, but there is a measurable CPU-overhead cost. Test carefully with realistic workloads before committing to the `xml` data type.
+The `DataType` defaults to `nvarchar` and it is strongly recommended that this not be changed, but the SQL `xml` type is also supported. Using the `xml` type causes SQL server to convert the string data to a storage-efficient representation which can be searched much more quickly, but there is a measurable CPU-overhead cost. Test carefully with realistic workloads before committing to the `xml` data type.
 
 The `ExcludeAdditionalProperties` setting is described in the [Custom Property Columns](#custom-property-columns) topic.
 
@@ -539,9 +539,9 @@ If `OmitElementIfEmpty` is set then if a property is empty, it will not be seria
 
 ### LogEvent
 
-This column stores log event property values as JSON. Typically you will use either this column or the XML-based `Properties` column, but not both. This column's `DataType` must always be `nvarchar`.
+This column stores log event property values as JSON. Typically, you will use either this column or the XML-based `Properties` column, but not both. This column's `DataType` must always be `nvarchar`.
 
-By default this column is not used unless it is added to the `ColumnOptions.Store` property as documented [above](#standard-columns).
+By default, this column is not used unless it is added to the `ColumnOptions.Store` property as documented [above](#standard-columns).
 
 The content of this column is rendered as JSON by default or with a custom ITextFormatter passed by the caller as parameter `logEventFormatter`. Details can be found in [Sink Configuration](#sink-configuration).
 
@@ -549,7 +549,7 @@ The content of this column is rendered as JSON by default or with a custom IText
 
 These two columns store the OpenTelemetry `TraceId` and `SpanId` log event properties which are documented [here](https://github.com/serilog/serilog/issues/1923). The `DataType` of these columns must be `nvarchar` or `varchar`.
 
-By default these columns are not used unless they are added to the `ColumnOptions.Store` property as documented [above](#standard-columns).
+By default, these columns are not used unless they are added to the `ColumnOptions.Store` property as documented [above](#standard-columns).
 
 ## Custom Property Columns
 
@@ -603,7 +603,7 @@ Projects targeting frameworks which are compatible with _Microsoft.Extensions.Co
 
 All properties of the `MSSqlServerSinkOptions` class are configurable and almost all of the `ColumnOptions` class except the `Properties.PropertyFilter` predicate expression, and all elements and lists shown are optional. In most cases configuration key names match the class property names, but there are some exceptions. For example, because `PrimaryKey` is a `SqlColumn` object reference when configured through code, external configuration uses a `primaryKeyColumnName` setting to identify the primary key by name.
 
-Custom columns and the stand-alone Standard Column entries all support the same general column properties (`ColumnName`, `DataType`, etc) listed in the [SqlColumn Objects](#sqlcolumn-objects) topic. The following sections documenting configuration syntax omit many of these properties for brevity.
+Custom columns and the stand-alone Standard Column entries all support the same general column properties (`ColumnName`, `DataType`, etc.) listed in the [SqlColumn Objects](#sqlcolumn-objects) topic. The following sections documenting configuration syntax omit many of these properties for brevity.
 
 If you combine external configuration with configuration through code, external configuration changes will be applied in addition to `MSSqlServerSinkOptions` and `ColumnOptions` objects you provide through code (external configuration "overwrites" properties defined in configuration, but properties only defined through code are preserved).
 
@@ -630,7 +630,7 @@ Keys and values are not case-sensitive. This is an example of configuring the si
                 "batchPeriod": "0.00:00:30"
             },
             "restrictedToMinimumLevel": "Warning",
-            "columnOptionsSection": { . . . }
+            "columnOptionsSection": { /* ... */ }
         }
       }
     ]
@@ -780,7 +780,7 @@ AppDomain.CurrentDomain.ProcessExit += (s, e) => Log.CloseAndFlush();
 
 ### Consider batched sink SqlBulkCopy behavior
 
-If you initialize the sink with `WriteTo` then it uses a batched sink semantics. This means that it does not directly issue an SQL command to the database for each log call, but it collectes log events in a buffer and later asynchronously writes a bulk of them to the database using [SqlBulkCopy](https://docs.microsoft.com/en-us/dotnet/api/system.data.sqlclient.sqlbulkcopy?view=dotnet-plat-ext-3.1). **If SqlBulkCopy fails to write a single row of the batch to the database, the whole batch will be lost.** Unfortunately it is not easily possible (and probably only with a significant performance impact) to find out what lines of the batch caused problems. Therefore the sink cannot easily retry the operation with the problem lines removed. Typical problems can be that data (like the log message) exceeds the field length in the database or fields which cannot be null are null in the log event. Keep this in mind when using the batched version of the sink and avoid log events to be created with data that is invalid according to your database schema. Use a wrapper class or Serilog Enrichers to validate and correct the log event data before it gets written to the database.
+If you initialize the sink with `WriteTo` then it uses a batched sink semantics. This means that it does not directly issue an SQL command to the database for each log call, but it collects log events in a buffer and later asynchronously writes a bulk of them to the database using [SqlBulkCopy](https://docs.microsoft.com/en-us/dotnet/api/system.data.sqlclient.sqlbulkcopy?view=dotnet-plat-ext-3.1). **If SqlBulkCopy fails to write a single row of the batch to the database, the whole batch will be lost.** Unfortunately it is not easily possible (and probably only with a significant performance impact) to find out what lines of the batch caused problems. Therefore, the sink cannot easily retry the operation with the problem lines removed. Typical problems can be that data (like the log message) exceeds the field length in the database or fields which cannot be null are null in the log event. Keep this in mind when using the batched version of the sink and avoid log events to be created with data that is invalid according to your database schema. Use a wrapper class or Serilog Enrichers to validate and correct the log event data before it gets written to the database.
 
 ### Test outside of Visual Studio
 
@@ -850,9 +850,20 @@ WHERE
 
 ## Breaking Changes
 
+### Release 11.0.0
+
+All members which were deprecated in previous releases and marked with the `[Obsolete]` attribute have been removed. Using them no longer results in a compiler warning; the code will no longer compile. The following public elements are affected:
+
+- The legacy `MSSqlServerSink` constructor taking individual settings such as `tableName`, `batchPostingLimit` and `period` was removed. Use the constructor overload accepting an `MSSqlServerSinkOptions` parameter instead.
+- The legacy `MSSqlServerAuditSink` constructor taking individual settings such as `tableName` and `schemaName` was removed. Use the constructor overload accepting an `MSSqlServerSinkOptions` parameter instead.
+- The legacy `MSSqlServer()` extension methods for `LoggerSinkConfiguration` and `LoggerAuditSinkConfiguration` taking individual settings instead of an `MSSqlServerSinkOptions` object were removed, both in the `Serilog` configuration extensions and in the _Microsoft.Extensions.Configuration_ extensions. Use the overloads accepting an `MSSqlServerSinkOptions` parameter instead.
+- The `ColumnOptions.AdditionalDataColumns` property was removed. Use the `ColumnOptions.AdditionalColumns` collection instead.
+- The `ColumnOptions.IdColumnOptions.BigInt` property was removed, along with the corresponding `bigInt` setting in external configuration. Set the `DataType` property of the `Id` column options to `SqlDbType.BigInt` instead.
+- The obsolete `Serilog.Sinks.MSSqlServer.Sinks.MSSqlServer.Options.SinkOptions` class was removed. Use `MSSqlServerSinkOptions` instead.
+
 ### Release 10.0.0
 
-`Microsoft.Data.SqlClient` was upgraded to >=7.0.1 which introduces a breaking change regarding Azure Entra Id authentication. If you use this, you will have to add a reference to the library `Microsoft.Data.SqlClient.Extensions.Azure` in your project. Otherwise the connection will fail with a [TBD] exception.
+`Microsoft.Data.SqlClient` was upgraded to >=7.0.1 which introduces a breaking change regarding Azure Entra Id authentication. If you use this, you will have to add a reference to the library `Microsoft.Data.SqlClient.Extensions.Azure` in your project. Otherwise, the connection will fail with an exception.
 
 ```csharp
 using Serilog;
@@ -866,15 +877,12 @@ Refer to the [SqlClient 7.0.1 documentation](https://github.com/dotnet/SqlClient
 
 ### Release 6.0.0
 
-`Microsoft.Data.SqlClient` was upgraded to >=4.0.0 which introduces a breaking change regarding connection strings. If your SQL Server does not use encryption you have to explicitly specify this in the connection string by adding `Encrypt=False`. Otherwise the connection will fail with a `SqlException`. Refer to the [SqlClient documentation](https://github.com/dotnet/SqlClient/blob/main/release-notes/4.0/4.0.0.md#breaking-changes) for details.
+`Microsoft.Data.SqlClient` was upgraded to >=4.0.0 which introduces a breaking change regarding connection strings. If your SQL Server does not use encryption you have to explicitly specify this in the connection string by adding `Encrypt=False`. Otherwise, the connection will fail with a `SqlException`. Refer to the [SqlClient documentation](https://github.com/dotnet/SqlClient/blob/main/release-notes/4.0/4.0.0.md#breaking-changes) for details.
 
 ## Deprecated Features
 
-Feature | Notes
-:--- | :---
-`UseAzureManagedIdentity` | Since the update of Microsoft.Data.SqlClient in sink release 5.8.0 Active Directory auth capabilities of SqlClient can be used. You can specify one of the supported AD authentication methods, which include Azure Managed Identities, directly in the connection string. Refer to the [SqlClient documentation](https://learn.microsoft.com/en-us/sql/connect/ado-net/sql/azure-active-directory-authentication?view=sql-server-ver16) for details.
-`AdditionalDataColumns` | Use the `AdditionalColumns` collection instead. Configuring the sink no longer relies upon .NET `DataColumn` objects or .NET `System` types.
-`Id.BigInt` | Use `Id.DataType = SqlDb.BigInt` instead. (The `BigInt` property was only available in dev packages).
-`Binary` and `VarBinary` | Due to the way Serilog represents property data internally, it isn't possible for the sink to access property data as a byte array, so the sink can't write to these column types.
+| Feature                   | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+|--------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `UseAzureManagedIdentity` | Since the update of Microsoft.Data.SqlClient in sink release 5.8.0 Active Directory auth capabilities of SqlClient can be used. You can specify one of the supported AD authentication methods, which include Azure Managed Identities, directly in the connection string. Refer to the [SqlClient documentation](https://learn.microsoft.com/en-us/sql/connect/ado-net/sql/azure-active-directory-authentication?view=sql-server-ver16) for details. |
+| `Binary` and `VarBinary`  | Due to the way Serilog represents property data internally, it isn't possible for the sink to access property data as a byte array, so the sink can't write to these column types.                                                                                                                                                                                                                                                                    |
 
-Most deprecated features are still available, but they are marked with the `[Obsolete]` attribute (which results in a compiler warning in your project) and will be removed in a future release. You should switch to the replacement implementations as soon as possible. Where possible, internally these are converted to the replacement implementation so that they only exist at the configuration level.
