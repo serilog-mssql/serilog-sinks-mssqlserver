@@ -250,6 +250,7 @@ Basic settings of the sink are configured using the properties in a `MSSqlServer
 * `EagerlyEmitFirstEvent`
 * `LevelSwitch`
 * `UseSqlBulkCopy`
+* `SqlCommandTimeout`
 * `ConnectionConfiguration`
 
 ### TableName
@@ -300,6 +301,12 @@ A switch allowing the pass-through minimum level to be changed at runtime. If th
 
 A flag to use `SqlBulkCopy` instead of individual INSERT statements when writing log events.  The default is `true`.
 This setting is not used by the audit sink as it always uses INSERT statements to write events.
+
+### SqlCommandTimeout
+
+Specifies the timeout in seconds for SQL commands issued by the sink and for `SqlBulkCopy` operations. The default is `30`, which matches the default `SqlCommand.CommandTimeout` and `SqlBulkCopy.BulkCopyTimeout` values. A value of `0` means no timeout (wait indefinitely). Negative values are not allowed and throw an `ArgumentOutOfRangeException`.
+
+This setting applies to all SQL commands issued by the sink, not only to commands that write log events. That includes the commands used to automatically create the database and table when `AutoCreateSqlDatabase` or `AutoCreateSqlTable` is enabled, as well as both the `SqlBulkCopy` and INSERT statement write paths and the audit sink. It is not read from the connection string; the SQL Server `Command Timeout` connection string keyword is not used.
 
 ### ConnectionConfiguration
 
@@ -627,7 +634,8 @@ Keys and values are not case-sensitive. This is an example of configuring the si
                 "schemaName": "EventLogging",
                 "autoCreateSqlTable": true,
                 "batchPostingLimit": 1000,
-                "batchPeriod": "0.00:00:30"
+                "batchPeriod": "0.00:00:30",
+                "sqlCommandTimeout": 30
             },
             "restrictedToMinimumLevel": "Warning",
             "columnOptionsSection": { /* ... */ }
@@ -705,6 +713,7 @@ Keys and values are case-sensitive. Case must match **_exactly_** as shown below
     <AutoCreateSqlTable Value="true"/>
     <BatchPostingLimit Value="150"/>
     <BatchPeriod Value="00:00:15"/>
+    <SqlCommandTimeout Value="30"/>
 
     <!-- ColumnOptions parameters -->
     <AddStandardColumns>

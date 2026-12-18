@@ -15,6 +15,12 @@ namespace Serilog.Sinks.MSSqlServer.Platform.SqlClient
             _sqlCommand = sqlCommand ?? throw new ArgumentNullException(nameof(sqlCommand));
         }
 
+        public int CommandTimeout
+        {
+            get => _sqlCommand.CommandTimeout;
+            set => _sqlCommand.CommandTimeout = value;
+        }
+
         public void AddParameter(string parameterName, object value)
         {
             var parameter = new SqlParameter(parameterName, value ?? DBNull.Value);

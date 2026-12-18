@@ -45,7 +45,7 @@ public class SqlBulkBatchWriterBenchmarks : IDisposable
         CreateLogEvents();
 
         _sut = new SqlBulkBatchWriter(_tableName, _schemaName, false,
-            _dataTableCreatorMock.Object, _sqlConnectionFactoryMock.Object, _logEventDataGeneratorMock.Object);
+            _dataTableCreatorMock.Object, _sqlConnectionFactoryMock.Object, _logEventDataGeneratorMock.Object, 30);
     }
 
     [Benchmark]

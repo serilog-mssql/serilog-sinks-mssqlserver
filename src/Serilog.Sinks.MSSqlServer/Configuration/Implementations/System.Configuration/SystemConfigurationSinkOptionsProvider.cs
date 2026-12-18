@@ -34,6 +34,8 @@ namespace Serilog.Sinks.MSSqlServer.Configuration
                 value => sinkOptions.EagerlyEmitFirstEvent = value);
             SetProperty.IfProvided<bool>(config.UseSqlBulkCopy, nameof(config.UseSqlBulkCopy.Value),
                 value => sinkOptions.UseSqlBulkCopy = value);
+            SetProperty.IfProvided<int>(config.SqlCommandTimeout, nameof(config.SqlCommandTimeout.Value),
+                value => sinkOptions.SqlCommandTimeout = value);
         }
     }
 }

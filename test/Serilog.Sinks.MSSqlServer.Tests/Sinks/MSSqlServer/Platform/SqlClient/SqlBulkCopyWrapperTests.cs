@@ -16,6 +16,27 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Platform.SqlClient
         }
 
         [Fact]
+        public void BulkCopyTimeoutMapsToUnderlyingSqlBulkCopy()
+        {
+            // Arrange
+            using (var connection = new SqlConnection())
+            {
+                using (var sqlBulkCopy = new SqlBulkCopy(connection))
+                {
+                    using (var sut = new SqlBulkCopyWrapper(sqlBulkCopy))
+                    {
+                        // Act
+                        sut.BulkCopyTimeout = 42;
+
+                        // Assert
+                        Assert.Equal(42, sqlBulkCopy.BulkCopyTimeout);
+                        Assert.Equal(42, sut.BulkCopyTimeout);
+                    }
+                }
+            }
+        }
+
+        [Fact]
         public void AddSqlBulkCopyColumnMappingDoesNotThrow()
         {
             // Arrange
