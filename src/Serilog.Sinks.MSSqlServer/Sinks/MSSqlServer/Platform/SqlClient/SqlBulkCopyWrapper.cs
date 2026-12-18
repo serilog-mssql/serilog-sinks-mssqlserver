@@ -15,6 +15,12 @@ namespace Serilog.Sinks.MSSqlServer.Platform.SqlClient
             _sqlBulkCopy = sqlBulkCopy ?? throw new ArgumentNullException(nameof(sqlBulkCopy));
         }
 
+        public int BulkCopyTimeout
+        {
+            get => _sqlBulkCopy.BulkCopyTimeout;
+            set => _sqlBulkCopy.BulkCopyTimeout = value;
+        }
+
         public void AddSqlBulkCopyColumnMapping(string sourceColumn, string destinationColumn)
         {
             var mapping = new SqlBulkCopyColumnMapping(sourceColumn, destinationColumn);

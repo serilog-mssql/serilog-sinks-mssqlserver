@@ -9,6 +9,8 @@ namespace Serilog.Sinks.MSSqlServer
     /// </summary>
     public class MSSqlServerSinkOptions
     {
+        private int _sqlCommandTimeout;
+
         /// <summary>
         /// Initializes a new <see cref="MSSqlServerSinkOptions"/> instance with default values.
         /// </summary>
@@ -19,6 +21,7 @@ namespace Serilog.Sinks.MSSqlServer
             BatchPeriod = MSSqlServerSink.DefaultPeriod;
             EagerlyEmitFirstEvent = true;
             UseSqlBulkCopy = true;
+            SqlCommandTimeout = 30;
         }
 
         internal MSSqlServerSinkOptions(
@@ -84,6 +87,29 @@ namespace Serilog.Sinks.MSSqlServer
         /// Flag to use <see cref="Microsoft.Data.SqlClient.SqlBulkCopy"/> instead of individual INSERT statements (default: true)
         /// </summary>
         public bool UseSqlBulkCopy { get; set; }
+
+        /// <summary>
+        /// Timeout in seconds for the SQL commands issued by the sink and for <see cref="Microsoft.Data.SqlClient.SqlBulkCopy"/>
+        /// operations (default: 30). The default matches the <see cref="Microsoft.Data.SqlClient.SqlCommand.CommandTimeout"/>
+        /// and <see cref="Microsoft.Data.SqlClient.SqlBulkCopy.BulkCopyTimeout"/> defaults. A value of 0 means no timeout
+        /// (wait indefinitely). Negative values are not allowed and throw an <see cref="ArgumentOutOfRangeException"/>.
+        /// This setting applies to all SQL commands issued by the sink, including those used to automatically create the
+        /// database and table, not only to commands that write log events.
+        /// </summary>
+        public int SqlCommandTimeout
+        {
+            get => _sqlCommandTimeout;
+            set
+            {
+                if (value < 0)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(value), value,
+                        "SqlCommandTimeout must be zero or greater. Use 0 for no timeout.");
+                }
+
+                _sqlCommandTimeout = value;
+            }
+        }
 
         /// <summary>
         /// Supplies an extension point for customizing the underyling SqlConnection

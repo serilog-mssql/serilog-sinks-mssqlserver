@@ -45,35 +45,42 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Platform
                 It.IsAny<string>())).Returns(_sqlBulkCopyWrapper.Object);
 
             _sut = new SqlBulkBatchWriter(_tableName, _schemaName, false, _dataTableCreatorMock.Object,
-                _sqlConnectionFactoryMock.Object, _logEventDataGeneratorMock.Object);
+                _sqlConnectionFactoryMock.Object, _logEventDataGeneratorMock.Object, 30);
         }
 
         [Fact]
         public void InitializeWithoutTableNameThrows()
         {
             Assert.Throws<ArgumentNullException>(() => new SqlBulkBatchWriter(null, _schemaName, false,
-                _dataTableCreatorMock.Object, _sqlConnectionFactoryMock.Object, _logEventDataGeneratorMock.Object));
+                _dataTableCreatorMock.Object, _sqlConnectionFactoryMock.Object, _logEventDataGeneratorMock.Object, 30));
         }
 
         [Fact]
         public void InitializeWithoutSchemaNameThrows()
         {
             Assert.Throws<ArgumentNullException>(() => new SqlBulkBatchWriter(_tableName, null, false,
-                _dataTableCreatorMock.Object, _sqlConnectionFactoryMock.Object, _logEventDataGeneratorMock.Object));
+                _dataTableCreatorMock.Object, _sqlConnectionFactoryMock.Object, _logEventDataGeneratorMock.Object, 30));
         }
 
         [Fact]
         public void InitializeWithoutSqlConnectionFactoryThrows()
         {
             Assert.Throws<ArgumentNullException>(() => new SqlBulkBatchWriter(_tableName, _schemaName, false,
-                _dataTableCreatorMock.Object, null, _logEventDataGeneratorMock.Object));
+                _dataTableCreatorMock.Object, null, _logEventDataGeneratorMock.Object, 30));
         }
 
         [Fact]
         public void InitializeWithoutLogEventDataGeneratorThrows()
         {
             Assert.Throws<ArgumentNullException>(() => new SqlBulkBatchWriter(_tableName, _schemaName, false,
-                _dataTableCreatorMock.Object, _sqlConnectionFactoryMock.Object, null));
+                _dataTableCreatorMock.Object, _sqlConnectionFactoryMock.Object, null, 30));
+        }
+
+        [Fact]
+        public void InitializeWithNegativeSqlCommandTimeoutThrows()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => new SqlBulkBatchWriter(_tableName, _schemaName, false,
+                _dataTableCreatorMock.Object, _sqlConnectionFactoryMock.Object, _logEventDataGeneratorMock.Object, -1));
         }
 
         [Fact]
@@ -138,7 +145,7 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Platform
             var expectedDestinationTableName = string.Format(CultureInfo.InvariantCulture, "[{0}].[{1}]",
                 _schemaName, _tableName);
             var sut = new SqlBulkBatchWriter(_tableName, _schemaName, true,
-                _dataTableCreatorMock.Object, _sqlConnectionFactoryMock.Object, _logEventDataGeneratorMock.Object);
+                _dataTableCreatorMock.Object, _sqlConnectionFactoryMock.Object, _logEventDataGeneratorMock.Object, 30);
 
             // Act
             await sut.WriteBatch(logEvents);
@@ -248,6 +255,23 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Platform
 
             // Act + assert
             await Assert.ThrowsAsync<InvalidOperationException>(() => _sut.WriteBatch(logEvents));
+        }
+
+        [Fact]
+        public async Task WriteBatchSetsSqlBulkCopyTimeout()
+        {
+            // Arrange
+            const int sqlCommandTimeout = 42;
+            var logEvents = CreateLogEvents();
+            var sut = new SqlBulkBatchWriter(_tableName, _schemaName, false,
+                _dataTableCreatorMock.Object, _sqlConnectionFactoryMock.Object, _logEventDataGeneratorMock.Object,
+                sqlCommandTimeout);
+
+            // Act
+            await sut.WriteBatch(logEvents);
+
+            // Assert
+            _sqlBulkCopyWrapper.VerifySet(c => c.BulkCopyTimeout = sqlCommandTimeout, Times.Once);
         }
 
         private static List<LogEvent> CreateLogEvents()

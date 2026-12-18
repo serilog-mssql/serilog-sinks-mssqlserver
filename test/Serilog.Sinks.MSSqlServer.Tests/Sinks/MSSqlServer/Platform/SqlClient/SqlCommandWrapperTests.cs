@@ -17,6 +17,27 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Platform.SqlClient
         }
 
         [Fact]
+        public void CommandTimeoutMapsToUnderlyingSqlCommand()
+        {
+            // Arrange
+            using (var sqlConnection = new SqlConnection())
+            {
+                using (var sqlCommand = new SqlCommand("SELECT * FROM Table", sqlConnection))
+                {
+                    using (var sut = new SqlCommandWrapper(sqlCommand))
+                    {
+                        // Act
+                        sut.CommandTimeout = 42;
+
+                        // Assert
+                        Assert.Equal(42, sqlCommand.CommandTimeout);
+                        Assert.Equal(42, sut.CommandTimeout);
+                    }
+                }
+            }
+        }
+
+        [Fact]
         public void AddParameterDoesNotThrow()
         {
             // Arrange
