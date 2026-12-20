@@ -65,6 +65,14 @@
     <Compile Include="Configuration\Implementations\System.Configuration\**\*.cs" />
   </ItemGroup>
 
+  <!-- Mitigate vulnerablilities https://github.com/advisories/GHSA-mr7c-36pq-2g89
+       and https://github.com/advisories/GHSA-jhxf-6qff-p2jg.
+       Can be removed again as soon as Micorsoft.Data.SqlClient updates the following packages -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
+    <PackageReference Include="System.Text.Json" />
+  </ItemGroup>
+
   <ItemGroup>
     <None Include="Images\serilog-sink-nuget.png" Pack="true" PackagePath="" />
     <None Include="../../README.md" Pack="true" PackagePath="" />
