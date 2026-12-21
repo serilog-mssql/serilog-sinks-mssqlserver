@@ -27,7 +27,7 @@
     <!-- Mitigate vulnerablilities https://github.com/advisories/GHSA-mr7c-36pq-2g89
          and https://github.com/advisories/GHSA-jhxf-6qff-p2jg.
          Can be removed again as soon as Micorsoft.Data.SqlClient updates this package -->
-    <PackageVersion Include="System.Text.Json" Version="10.0.16" />
+    <PackageVersion Include="System.Text.Json" Version="11.0.1" />
 
   </ItemGroup>
 </Project>
