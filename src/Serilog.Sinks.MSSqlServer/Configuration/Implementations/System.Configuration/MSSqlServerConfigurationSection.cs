@@ -204,6 +204,12 @@ namespace Serilog.Configuration
         {
             get => (ValueConfigElement)base[nameof(UseSqlBulkCopy)];
         }
+
+        [ConfigurationProperty(nameof(SqlCommandTimeout))]
+        public ValueConfigElement SqlCommandTimeout
+        {
+            get => (ValueConfigElement)base[nameof(SqlCommandTimeout)];
+        }
     }
 }
 

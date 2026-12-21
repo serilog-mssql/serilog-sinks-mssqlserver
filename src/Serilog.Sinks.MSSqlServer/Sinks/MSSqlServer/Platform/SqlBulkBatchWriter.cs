@@ -14,6 +14,7 @@ namespace Serilog.Sinks.MSSqlServer.Platform
         private readonly ISqlConnectionFactory _sqlConnectionFactory;
         private readonly ILogEventDataGenerator _logEventDataGenerator;
         private readonly string _schemaAndTableName;
+        private readonly int _sqlCommandTimeout;
 
         private bool _disposedValue;
 
@@ -23,13 +24,16 @@ namespace Serilog.Sinks.MSSqlServer.Platform
             bool disableTriggers,
             IDataTableCreator dataTableCreator,
             ISqlConnectionFactory sqlConnectionFactory,
-            ILogEventDataGenerator logEventDataGenerator)
+            ILogEventDataGenerator logEventDataGenerator,
+            int sqlCommandTimeout)
         {
             if (tableName == null) throw new ArgumentNullException(nameof(tableName));
             if (schemaName == null) throw new ArgumentNullException(nameof(schemaName));
+            if (sqlCommandTimeout < 0) throw new ArgumentOutOfRangeException(nameof(sqlCommandTimeout));
             _disableTriggers = disableTriggers;
             _sqlConnectionFactory = sqlConnectionFactory ?? throw new ArgumentNullException(nameof(sqlConnectionFactory));
             _logEventDataGenerator = logEventDataGenerator ?? throw new ArgumentNullException(nameof(logEventDataGenerator));
+            _sqlCommandTimeout = sqlCommandTimeout;
             _schemaAndTableName = "[" + schemaName + "].[" + tableName + "]";
 
             _dataTable = dataTableCreator == null
@@ -48,6 +52,7 @@ namespace Serilog.Sinks.MSSqlServer.Platform
                     await sqlConnection.OpenAsync().ConfigureAwait(false);
                     using (var copy = sqlConnection.CreateSqlBulkCopy(_disableTriggers, _schemaAndTableName))
                     {
+                        copy.BulkCopyTimeout = _sqlCommandTimeout;
                         for (var i = 0; i < _dataTable.Columns.Count; i++)
                         {
                             var columnName = _dataTable.Columns[i].ColumnName;

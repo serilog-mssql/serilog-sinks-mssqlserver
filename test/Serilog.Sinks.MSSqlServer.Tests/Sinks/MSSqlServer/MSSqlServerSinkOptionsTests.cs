@@ -17,6 +17,7 @@ namespace Serilog.Sinks.MSSqlServer.Tests
             Assert.Equal(MSSqlServerSink.DefaultSchemaName, sut.SchemaName);
             Assert.Equal(MSSqlServerSink.DefaultBatchPostingLimit, sut.BatchPostingLimit);
             Assert.Equal(MSSqlServerSink.DefaultPeriod, sut.BatchPeriod);
+            Assert.Equal(30, sut.SqlCommandTimeout);
         }
 
         [Fact]
@@ -29,6 +30,7 @@ namespace Serilog.Sinks.MSSqlServer.Tests
             Assert.Equal(MSSqlServerSink.DefaultSchemaName, sut.SchemaName);
             Assert.Equal(MSSqlServerSink.DefaultBatchPostingLimit, sut.BatchPostingLimit);
             Assert.Equal(MSSqlServerSink.DefaultPeriod, sut.BatchPeriod);
+            Assert.Equal(30, sut.SqlCommandTimeout);
         }
 
         [Fact]
@@ -49,6 +51,43 @@ namespace Serilog.Sinks.MSSqlServer.Tests
             Assert.Equal(batchPeriod, sut.BatchPeriod);
             Assert.True(sut.AutoCreateSqlTable);
             Assert.Equal(schemaName, sut.SchemaName);
+        }
+
+        [Fact]
+        public void SqlCommandTimeoutCanBeSetToCustomValue()
+        {
+            // Arrange
+            var sut = new MSSqlServerSinkOptions();
+
+            // Act
+            sut.SqlCommandTimeout = 42;
+
+            // Assert
+            Assert.Equal(42, sut.SqlCommandTimeout);
+        }
+
+        [Fact]
+        public void SqlCommandTimeoutCanBeSetToZeroForNoTimeout()
+        {
+            // Arrange
+            var sut = new MSSqlServerSinkOptions();
+
+            // Act
+            sut.SqlCommandTimeout = 0;
+
+            // Assert
+            Assert.Equal(0, sut.SqlCommandTimeout);
+        }
+
+        [Fact]
+        public void SettingNegativeSqlCommandTimeoutThrows()
+        {
+            // Arrange
+            var sut = new MSSqlServerSinkOptions();
+
+            // Act + assert
+            Assert.Throws<ArgumentOutOfRangeException>(() => sut.SqlCommandTimeout = -1);
+            Assert.Equal(30, sut.SqlCommandTimeout);
         }
     }
 }

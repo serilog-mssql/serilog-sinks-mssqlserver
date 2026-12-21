@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System;
 using Serilog.Configuration;
 using Serilog.Sinks.MSSqlServer.Configuration;
@@ -82,6 +82,52 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Configuration.Implementations.System.C
 
             // Assert
             Assert.False(sinkOptions.UseSqlBulkCopy);
+        }
+
+        [Fact]
+        public void ConfigureSinkOptionsReadsSqlCommandTimeout()
+        {
+            // Arrange
+            const int sqlCommandTimeout = 42;
+            var configSection = new MSSqlServerConfigurationSection();
+            configSection.SqlCommandTimeout.Value = sqlCommandTimeout.ToString(CultureInfo.InvariantCulture);
+            var sinkOptions = new MSSqlServerSinkOptions();
+            var sut = new SystemConfigurationSinkOptionsProvider();
+
+            // Act
+            sut.ConfigureSinkOptions(configSection, sinkOptions);
+
+            // Assert
+            Assert.Equal(sqlCommandTimeout, sinkOptions.SqlCommandTimeout);
+        }
+
+        [Fact]
+        public void ConfigureSinkOptionsThrowsForNegativeSqlCommandTimeout()
+        {
+            // Arrange
+            var configSection = new MSSqlServerConfigurationSection();
+            configSection.SqlCommandTimeout.Value = "-1";
+            var sinkOptions = new MSSqlServerSinkOptions();
+            var sut = new SystemConfigurationSinkOptionsProvider();
+
+            // Act + assert
+            Assert.Throws<ArgumentOutOfRangeException>(() => sut.ConfigureSinkOptions(configSection, sinkOptions));
+        }
+
+        [Fact]
+        public void ConfigureSinkOptionsPreservesSqlCommandTimeoutWhenNotConfigured()
+        {
+            // Arrange
+            const int sqlCommandTimeout = 42;
+            var configSection = new MSSqlServerConfigurationSection();
+            var sinkOptions = new MSSqlServerSinkOptions { SqlCommandTimeout = sqlCommandTimeout };
+            var sut = new SystemConfigurationSinkOptionsProvider();
+
+            // Act
+            sut.ConfigureSinkOptions(configSection, sinkOptions);
+
+            // Assert
+            Assert.Equal(sqlCommandTimeout, sinkOptions.SqlCommandTimeout);
         }
     }
 }

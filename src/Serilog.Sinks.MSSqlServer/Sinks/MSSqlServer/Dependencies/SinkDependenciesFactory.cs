@@ -23,7 +23,7 @@ namespace Serilog.Sinks.MSSqlServer.Dependencies
             var sqlConnectionStringBuilderWrapper = new SqlConnectionStringBuilderWrapper(
                 connectionString, sinkOptions.EnlistInTransaction);
             var sqlConnectionFactory = new SqlConnectionFactory(sqlConnectionStringBuilderWrapper, sinkOptions.ConnectionConfiguration);
-            var sqlCommandFactory = new SqlCommandFactory();
+            var sqlCommandFactory = new SqlCommandFactory(sinkOptions.SqlCommandTimeout);
             var dataTableCreator = new DataTableCreator(sinkOptions.TableName, columnOptions);
             var sqlCreateTableWriter = new SqlCreateTableWriter(sinkOptions.SchemaName,
                 sinkOptions.TableName, columnOptions, dataTableCreator);
@@ -54,7 +54,7 @@ namespace Serilog.Sinks.MSSqlServer.Dependencies
                     sqlCreateTableWriter, sqlConnectionFactory, sqlCommandFactory),
                 SqlBulkBatchWriter = new SqlBulkBatchWriter(
                     sinkOptions.TableName, sinkOptions.SchemaName, columnOptions.DisableTriggers,
-                    dataTableCreator, sqlConnectionFactory, logEventDataGenerator),
+                    dataTableCreator, sqlConnectionFactory, logEventDataGenerator, sinkOptions.SqlCommandTimeout),
                 SqlLogEventWriter = new SqlInsertStatementWriter(
                     sinkOptions.TableName, sinkOptions.SchemaName,
                     sqlConnectionFactory, sqlCommandFactory, logEventDataGenerator)

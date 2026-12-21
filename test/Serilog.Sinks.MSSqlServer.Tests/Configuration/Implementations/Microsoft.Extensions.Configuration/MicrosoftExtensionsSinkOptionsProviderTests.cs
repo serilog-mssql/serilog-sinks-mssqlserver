@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using Microsoft.Extensions.Configuration;
 using Moq;
@@ -162,6 +162,48 @@ namespace Serilog.Sinks.MSSqlServer.Tests.Configuration.Implementations.Microsof
 
             // Assert
             Assert.False(result.UseSqlBulkCopy);
+        }
+
+        [Fact]
+        public void ConfigureSinkOptionsSetsSqlCommandTimeout()
+        {
+            // Arrange
+            const int sqlCommandTimeout = 42;
+            _configurationSectionMock.Setup(s => s["sqlCommandTimeout"]).Returns(sqlCommandTimeout.ToString(CultureInfo.InvariantCulture));
+            var sut = new MicrosoftExtensionsSinkOptionsProvider();
+
+            // Act
+            var result = sut.ConfigureSinkOptions(new MSSqlServerSinkOptions(), _configurationSectionMock.Object);
+
+            // Assert
+            Assert.Equal(sqlCommandTimeout, result.SqlCommandTimeout);
+        }
+
+        [Fact]
+        public void ConfigureSinkOptionsThrowsForNegativeSqlCommandTimeout()
+        {
+            // Arrange
+            _configurationSectionMock.Setup(s => s["sqlCommandTimeout"]).Returns("-1");
+            var sut = new MicrosoftExtensionsSinkOptionsProvider();
+
+            // Act + assert
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                sut.ConfigureSinkOptions(new MSSqlServerSinkOptions(), _configurationSectionMock.Object));
+        }
+
+        [Fact]
+        public void ConfigureSinkOptionsPreservesSqlCommandTimeoutWhenNotConfigured()
+        {
+            // Arrange
+            const int sqlCommandTimeout = 42;
+            var sinkOptions = new MSSqlServerSinkOptions { SqlCommandTimeout = sqlCommandTimeout };
+            var sut = new MicrosoftExtensionsSinkOptionsProvider();
+
+            // Act
+            var result = sut.ConfigureSinkOptions(sinkOptions, _configurationSectionMock.Object);
+
+            // Assert
+            Assert.Equal(sqlCommandTimeout, result.SqlCommandTimeout);
         }
     }
 }
