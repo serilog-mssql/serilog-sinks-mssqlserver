@@ -9,6 +9,9 @@
     <Project Path="sample/NetStandardDemo/NetStandardDemoApp/NetStandardDemoApp.csproj" />
     <Project Path="sample/NetStandardDemo/NetStandardDemoLib/NetStandardDemoLib.csproj" />
   </Folder>
+  <Folder Name="/sample/Shared/">
+    <File Path="sample/Shared/RunSettingsConnectionStringLoader.cs" />
+  </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
     <File Path=".github/ISSUE_TEMPLATE.md" />
