@@ -136,6 +136,13 @@ explicitly:
 dotnet test test/Serilog.Sinks.MSSqlServer.Tests/Serilog.Sinks.MSSqlServer.Tests.csproj --framework net10.0
 ```
 
+The runnable sample projects in `sample/` can also use the same `local.runsettings`
+file. When `MSSQLSERVER_TEST_CONNECTION_STRING` is not already set, they load the
+value from a nearby `local.runsettings` (including
+`test/Serilog.Sinks.MSSqlServer.Tests/local.runsettings`) and use it as their SQL
+Server connection string. This allows running samples against the same local SQL
+Server/Docker setup as the integration tests.
+
 ## Troubleshooting
 
 - **`Bind for 0.0.0.0:14333 failed: port is already allocated`** – another container or process uses the port. Choose a free port (`docker run -p <port>:1433`) and update the connection string.

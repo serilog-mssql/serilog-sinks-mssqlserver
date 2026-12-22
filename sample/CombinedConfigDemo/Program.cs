@@ -1,5 +1,6 @@
 ﻿using System;
 using Microsoft.Extensions.Configuration;
+using SampleSupport;
 using Serilog;
 using Serilog.Sinks.MSSqlServer;
 
@@ -21,6 +22,8 @@ namespace CombinedConfigDemo
                 .Build();
             var columnOptionsSection = configuration.GetSection("Serilog:ColumnOptions");
             var sinkOptionsSection = configuration.GetSection("Serilog:SinkOptions");
+            var connectionString = RunSettingsConnectionStringLoader.GetConnectionString()
+                ?? configuration.GetConnectionString(_connectionStringName);
 
             // Legacy interface - do not use this anymore
             //Log.Logger = new LoggerConfiguration()
@@ -36,7 +39,7 @@ namespace CombinedConfigDemo
             // New SinkOptions based interface
             Log.Logger = new LoggerConfiguration()
                 .WriteTo.MSSqlServer(
-                    connectionString: _connectionStringName,
+                    connectionString: connectionString,
                     sinkOptions: new MSSqlServerSinkOptions
                     {
                         TableName = _tableName,

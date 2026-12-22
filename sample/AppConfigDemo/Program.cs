@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Threading;
+using SampleSupport;
 using Serilog;
 using Serilog.Events;
 using Serilog.Sinks.MSSqlServer;
@@ -8,7 +9,8 @@ namespace AppConfigDemo
 {
     public static class Program
     {
-        private const string _connectionString = "Server=localhost;Database=LogTest;Integrated Security=SSPI;Encrypt=False;";
+        private static readonly string _connectionString =
+            RunSettingsConnectionStringLoader.GetConnectionString("Server=localhost;Database=LogTest;Integrated Security=SSPI;Encrypt=False;");
         private const string _schemaName = "dbo";
         private const string _tableName = "LogEvents";
 
